@@ -47,7 +47,10 @@ END //
 DELIMITER ;
 
 
+
 DELIMITER //
+
+DROP PROCEDURE IF EXISTS BookAppointment //
 
 CREATE PROCEDURE BookAppointment(
     IN p_patient_id INT,
@@ -63,6 +66,15 @@ BEGIN
     ) THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Patient does not exist';
+
+    ELSEIF p_date IS NULL OR p_date < CURRENT_DATE THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Invalid appointment date';
+
+    ELSEIF p_time IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Appointment time is required';
+
     ELSE
         INSERT INTO Appointment
         (patient_id, doctor_id, appointment_date, appointment_time)
@@ -75,7 +87,11 @@ DELIMITER ;
 
 
 
+
+
 DELIMITER //
+
+DROP PROCEDURE IF EXISTS CancelAppointment //
 
 CREATE PROCEDURE CancelAppointment(
     IN p_appointment_id INT,
@@ -98,6 +114,10 @@ BEGIN
     ) THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Appointment is already cancelled';
+
+    ELSEIF p_reason IS NULL OR TRIM(p_reason) = '' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Cancellation reason is required';
 
     ELSE
         UPDATE Appointment
