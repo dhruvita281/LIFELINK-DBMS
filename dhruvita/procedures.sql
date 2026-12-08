@@ -1,8 +1,9 @@
 
 USE lifelink;
 
-DELIMITER //
 
+DELIMITER //
+DROP PROCEDURE IF EXISTS RegisterPatient //
 CREATE PROCEDURE RegisterPatient(
     IN p_name VARCHAR(100),
     IN p_age INT,
@@ -12,13 +13,39 @@ CREATE PROCEDURE RegisterPatient(
     IN p_address VARCHAR(255)
 )
 BEGIN
-    INSERT INTO Patient
-    (patient_name, age, gender, phone, email, address)
-    VALUES
-    (p_name, p_age, p_gender, p_phone, p_email, p_address);
+    IF p_name IS NULL OR TRIM(p_name) = '' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Patient name is required';
+
+    ELSEIF p_age < 0 OR p_age > 120 OR p_age IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Invalid patient age';
+
+    ELSEIF p_gender IS NULL OR TRIM(p_gender) = '' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Gender is required';
+
+    ELSEIF p_phone IS NULL OR TRIM(p_phone) = '' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Phone number is required';
+
+    ELSEIF EXISTS (
+        SELECT 1 FROM Patient
+        WHERE phone = p_phone
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Phone number already registered';
+
+    ELSE
+        INSERT INTO Patient
+        (patient_name, age, gender, phone, email, address)
+        VALUES
+        (p_name, p_age, p_gender, p_phone, p_email, p_address);
+    END IF;
 END //
 
 DELIMITER ;
+
 
 DELIMITER //
 
