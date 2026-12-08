@@ -21,3 +21,24 @@ DELIMITER ;
 
 
 
+
+DELIMITER //
+
+CREATE FUNCTION CountPatientAppointments(
+    p_patient_id INT
+)
+RETURNS INT
+DETERMINISTIC
+READS SQL DATA
+BEGIN
+    DECLARE total_appointments INT;
+
+    SELECT COUNT(*)
+    INTO total_appointments
+    FROM Appointment
+    WHERE patient_id = p_patient_id;
+
+    RETURN total_appointments;
+END //
+
+DELIMITER ;

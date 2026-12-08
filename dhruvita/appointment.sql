@@ -43,3 +43,27 @@ CREATE TABLE Appointment_Cancellation_History (
     FOREIGN KEY (appointment_id)
     REFERENCES Appointment(appointment_id)
 );
+
+-- Patient Appointment History using INNER JOIN
+
+SELECT
+    Patient.patient_id,
+    Patient.patient_name,
+    Appointment.appointment_id,
+    Appointment.doctor_id,
+    Appointment.appointment_date,
+    Appointment.appointment_time,
+    Appointment.status
+FROM Patient
+INNER JOIN Appointment
+ON Patient.patient_id = Appointment.patient_id;
+
+
+-- Appointment Summary View
+
+CREATE VIEW Appointment_Summary AS
+SELECT
+    status,
+    COUNT(*) AS total_appointments
+FROM Appointment
+GROUP BY status;

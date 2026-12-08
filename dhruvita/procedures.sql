@@ -1,0 +1,83 @@
+
+USE lifelink;
+
+DELIMITER //
+
+CREATE PROCEDURE RegisterPatient(
+    IN p_name VARCHAR(100),
+    IN p_age INT,
+    IN p_gender VARCHAR(20),
+    IN p_phone VARCHAR(15),
+    IN p_email VARCHAR(100),
+    IN p_address VARCHAR(255)
+)
+BEGIN
+    INSERT INTO Patient
+    (patient_name, age, gender, phone, email, address)
+    VALUES
+    (p_name, p_age, p_gender, p_phone, p_email, p_address);
+END //
+
+DELIMITER ;
+
+DELIMITER //
+
+CREATE PROCEDURE BookAppointment(
+    IN p_patient_id INT,
+    IN p_doctor_id INT,
+    IN p_date DATE,
+    IN p_time TIME
+)
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Patient
+        WHERE patient_id = p_patient_id
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Patient does not exist';
+    ELSE
+        INSERT INTO Appointment
+        (patient_id, doctor_id, appointment_date, appointment_time)
+        VALUES
+        (p_patient_id, p_doctor_id, p_date, p_time);
+    END IF;
+END //
+
+DELIMITER ;
+
+
+
+DELIMITER //
+
+CREATE PROCEDURE CancelAppointment(
+    IN p_appointment_id INT,
+    IN p_reason VARCHAR(255)
+)
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Appointment
+        WHERE appointment_id = p_appointment_id
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Appointment does not exist';
+
+    ELSEIF EXISTS (
+        SELECT 1
+        FROM Appointment
+        WHERE appointment_id = p_appointment_id
+        AND status = 'Cancelled'
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Appointment is already cancelled';
+
+    ELSE
+        UPDATE Appointment
+        SET status = 'Cancelled',
+            cancellation_reason = p_reason
+        WHERE appointment_id = p_appointment_id;
+    END IF;
+END //
+
+DELIMITER ;
