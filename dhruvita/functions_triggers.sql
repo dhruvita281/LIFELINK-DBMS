@@ -1,7 +1,7 @@
 USE lifelink;
 
 DELIMITER //
-
+DROP TRIGGER IF EXISTS after_appointment_cancel //
 CREATE TRIGGER after_appointment_cancel
 AFTER UPDATE ON Appointment
 FOR EACH ROW
@@ -23,7 +23,7 @@ DELIMITER ;
 
 
 DELIMITER //
-
+DROP FUNCTION IF EXISTS CountPatientAppointments //
 CREATE FUNCTION CountPatientAppointments(
     p_patient_id INT
 )
