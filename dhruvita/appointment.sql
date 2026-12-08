@@ -61,7 +61,7 @@ ON Patient.patient_id = Appointment.patient_id;
 
 -- Appointment Summary View
 
-CREATE VIEW Appointment_Summary AS
+CREATE or replace VIEW Appointment_Summary AS
 SELECT
     status,
     COUNT(*) AS total_appointments
