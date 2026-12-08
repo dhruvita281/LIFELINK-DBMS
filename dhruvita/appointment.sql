@@ -27,3 +27,19 @@ VALUES
 (5, 2, '2026-12-12', '09:30:00', 'Cancelled');
 
 SELECT * FROM Appointment;
+
+-- Add cancellation reason to appointments
+ALTER TABLE Appointment
+ADD COLUMN cancellation_reason VARCHAR(255);
+
+-- Create appointment cancellation history
+CREATE TABLE Appointment_Cancellation_History (
+    cancellation_id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    cancellation_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    cancellation_reason VARCHAR(255),
+
+    CONSTRAINT fk_cancellation_appointment
+    FOREIGN KEY (appointment_id)
+    REFERENCES Appointment(appointment_id)
+);
