@@ -67,3 +67,9 @@ SELECT
     COUNT(*) AS total_appointments
 FROM Appointment
 GROUP BY status;
+
+use lifelink;
+ALTER TABLE Appointment
+ADD CONSTRAINT fk_appointment_doctor
+FOREIGN KEY (doctor_id)
+REFERENCES Doctor(doctor_id);
